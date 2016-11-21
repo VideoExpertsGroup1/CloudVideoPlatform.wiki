@@ -13,46 +13,44 @@ First of all you need to ensure that following software is installed on your ser
 * Modules for PHP-PDO
 * Apache2 with mod_php OR nginx and php5-fpm
 
-## 1 Generate credentials
-### 1.1 Generated private key and certificate
-
-Base item: http://www.akadia.com/services/ssh_test_certificate.html
+## 1 Credentials generation
+### 1.1 Admin channel's private key and certificate
 
 Bash-commands:
 
 	$ sudo mkdir -p /usr/share/accp/crt
 	$ cd /usr/share/accp/crt
-	$ sudo openssl genrsa -des3 -out private.secure.pem 1024
-	$ sudo openssl rsa -in private.secure.pem -out private.pem
-	$ sudo openssl req -new -key private.pem -out server.csr
-	$ sudo openssl x509 -req -days 365 -in server.csr -signkey private.pem -out server.crt
+	$ sudo openssl genrsa -out admin.key 2048
+	$ sudo openssl req -new -key admin.key -out admin.csr
+	$ sudo openssl x509 -req -days 365 -in admin.csr -signkey admin.key -out admin.crt
 	$ sudo chmod 665 -R ../crt
 
 Where
-* private.pem is your private key (keep it)
-* server.crt – your certificate (need send to us for registration)
+* admin.key is your private key (keep it, it's required to establish secure connection);
+* admin.crt is your public certificate (need send to us for registration).
 
-This's keys will be used in communication between servers (accp <--> svcp) by admin channel
+This certificate/key pair will be used for communication between servers (AccP <--> SvcP) by secure Admin channel.
 
-### 1.2 Generate client_id and secret
+### 1.2 OIDC client_id and client_secret
 
-* client_id  (10 numbers)
-* client secret (40 chars)
+Please generate random strings:
+
+* client_id  (consists of 10 numbers)
+* client secret (consists of 40 Latin chars or numbers)
 
 For example:
 
 	client_id = 8338669778
 	client_secret = KZX6ndQsqGJk5W9ZW20h32sqmxOnLl5A79ikLviF
 
-### 1.3 Where get issuer and vendor
-### 1.3.1 Issuer
+### 1.4 OIDC issuer
 
-Your's web-site url + /openid 
+Your's web-site url with proto + /openid 
 For example:
 
 	issuer = "http://cnvrclient2.videoexpertsgroup.com/openid"
 
-### 1.3.2 Vendor
+### 1.5 Vendor
 
 Your Company Name by format in uppercase without spaces (max 10 characters)
 
@@ -61,7 +59,7 @@ Your Company Name by format in uppercase without spaces (max 10 characters)
 	VXG
 	VXG_DEV
 
-### 1.4 Generate private and public key
+### 1.6 OIDC key pair
 
 Private key:
 
@@ -73,21 +71,21 @@ Public key:
 	$ cd /var/www/
 	$ openssl rsa -in privkey.pem -pubout -out pubkey.pem
 
-It will be used in authorization protocol (OAuth2).
+This keypair will be used in user authorization protocol (OIDC).
 
-### 1.5 List of parameters for integration with Cloud Video Platform
+### 1.7 List of parameters for integration with Cloud Video Platform
 
 We need from you: 
 * client_id
 * client_secret
 * issuer
 * vendor
-* server.crt
-* Names of access points: 
-  -  /openid/token: http://your_accp/openid/token.php
-  -  /openid/authorize: http://your_accp/openid/authorize.php
-  -  /openid/userinfo: http://your_accp/openid/userinfo.php
-  -  /openid/jwks: http://your_accp/openid/jwks.php or http://your_accp/openid/jwks
+* admin.crt
+* Names of OpenID access points, in example: 
+  -  token: http://your.accp/openid/token.php
+  -  authorize: http://your.accp/openid/authorize.php
+  -  userinfo: http://your.accp/openid/userinfo.php
+  -  jwks: http://your.accp/openid/jwks.php
 
 
 ## 2 Authorization (Openid+OAuth2)
