@@ -131,7 +131,7 @@ The library has some modifications (extend by specification).
 
 ### 3.2 Configuration
 
-For correct work you need to correctly instanciate OpenID library.
+For correct work you need to correctly instanciate OIDC Provider library.
 
 ### 3.2.1 Include OAuth2 Autoloader and register
 
@@ -350,9 +350,9 @@ Please ensure `sub` equals to `$extendIdToken['svc_access']['account'];` from "3
 ## 4 Login
 ### 4.1 Web login
 
-User must login to accp and accept cookies from server.
+User must login to AccP and accept cookies from server.
 
-After you can login to svcp use link:
+After that you can login to SvcP using following link:
 
 `http://web.skyvr.videoexpertsgroup.com/svcauth/init?iss=http://your_accp/openid&vendor=YOUR_VENDOR&uatype=web`
 
@@ -360,7 +360,7 @@ Please replace:
 * ‘your_accp’ to your host
 * ‘YOUR_VENDOR’ to your really vendor
 
-Or if you have web-app for work with svcp-api, please use parameter redirect 
+Or in case if you have your own web-app working directly with SvcP API, please use "redirect" parameter:
 
 `http://web.skyvr.videoexpertsgroup.com/svcauth/init?iss=http://your_accp/openid&vendor=YOUR_VENDOR&uatype=web&redirect=http://your_accp/vmmanager/`
 
@@ -371,12 +371,12 @@ Please replace:
 
 ### 4.2 App login
 
-User must login to accp and accept cookies from server.
-After you can login to svcp use link:
+User must login to AccP and accept cookies from server.
+After that you can login to SvcP using following link:
 
 http://web.skyvr.videoexpertsgroup.com/svcauth/init?iss=http://your_accp/openid&vendor=YOUR_VENDOR&uatype=app
 
-Result is json with svcp token, for example format:
+Response will contain SvcP API token in JSON format, for example:
 
 JSON:
 
@@ -386,13 +386,13 @@ JSON:
 		"type":"api"
 	}
 
-## 5 Admin’s channel
+## 5 Secure Admin channel
 
 `http://web.skyvr.videoexpertsgroup.com:9000/`
 
 TODO
 
-## 6 Possible problems and theirs solution
+## 6 Possible problems and solutions
 ### 6.1 Deny header ‘Authorization’
 
 Must be allow header 'Authorization' in requests to /openid/*
