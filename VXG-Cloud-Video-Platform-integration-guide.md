@@ -469,3 +469,34 @@ JSON:
 		"type":"api"
 	}
 
+## 5 Admin’s channel
+
+`http://web.skyvr.videoexpertsgroup.com:9000/`
+
+TODO
+
+## 6 Possible problems and theirs solution
+### 6.1 Deny header ‘Authorization’
+
+Must be allow header 'Authorization' in requests to /openid/*
+
+Add line to file '.htaccess':
+
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+### 6.2 Start synchronization by cron
+
+Add new job to list. Open crontab editor (usually console editor vim):
+Commands (bash):
+
+    $ sudo crontab -e
+
+Please write new line (it means every minute will be executing curl):
+
+    *  * *  *  * curl --silent 'http://your_accp/svcp/sync_camera'
+
+Save and quit
+
+### 6.3 Timezones
+
+ Helpful link:  https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
