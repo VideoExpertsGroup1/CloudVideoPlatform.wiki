@@ -88,33 +88,23 @@ You need to send us the following set of parameters describing your AccP:
   -  jwks: http://your.accp/openid/jwks.php
 
 
-## 2 Authorization (Openid+OAuth2)
+## 2 Authorization (OIDC)
 ### 2.1 New database tables
 
-You can look here full sql file: https://github.com/VideoExpertsGroup/oauth2-server-php/blob/develop/example/jwks/tables.sql
-
-* Please create table 'oauth_access_tokens'
-* Please create table 'oauth_authorization_codes'
-* Please create table 'oauth_clients'
-* Please create table 'oauth_jti'
-* Please create table 'oauth_jwt'
-* Please create table 'oauth_public_keys'
-* Please create table 'oauth_refresh_tokens'
-* Please create table 'oauth_scopes'
-* Please create table 'oauth_users'
+Please execute the following SQL file to create required set of DB tables: https://github.com/VideoExpertsGroup/oauth2-server-php/blob/develop/example/jwks/tables.sql
 
 ### 2.2 Fill fields in database
-### 2.2.1 Insert to table oauth_clients
+### 2.2.1 Insert into table oauth_clients
 
 SQL:
 
      INSERT INTO oauth_clients(client_id, client_secret, redirect_uri) VALUES('client_id', 'client_secret', 'http://web.skyvr.videoexpertsgroup.com/svcauth/bycode');
 
 
-Please replace:
+Please replace with values for your AccP:
 
-* client_id
-* client_secret
+* client_id (see chapter 1.2)
+* client_secret (see chapter 1.2)
 
 ### 2.2.2 Insert to oauth_public_keys
 
@@ -126,26 +116,22 @@ SQL:
 
 Please replace:
 
- * client_id (see "1.2 Generate client_id and secret")
- * /var/www/pubkey.pem to your full path public key (see "1.4 Generate private and public key")
- * /var/www/privkey.pem to your full path private key (see "1.4 Generate private and public key")
+ * client_id (see chapter 1.2)
+ * /var/www/pubkey.pem to your full path public key (see chapter 1.6)
+ * /var/www/privkey.pem to your full path private key (see chapter 1.6)
 
 
-## 3 Openid + OAuth2
-### 3.1 Download library openid
+## 3 OIDC Provider Library Usage
+### 3.1 Download
 
-If not installed git:
-
-   $ sudo apt-get install git-core
-
-You can got sources from https://github.com/VideoExpertsGroup/oauth2-server-php
-This is library has some modifications (extend by specification)
+You can get sources from https://github.com/VideoExpertsGroup/oauth2-server-php
+The library has some modifications (extend by specification).
 
    $ git clone https://github.com/VideoExpertsGroup/oauth2-server-php.git /var/www/html/oauth2-server-php
 
-### 3.2 How configure instance of oauth2 library
+### 3.2 Configuration
 
-For correct work you need correct create and configure oauth2 instance.
+For correct work you need to correctly instanciate OpenID library.
 
 ### 3.2.1 Include OAuth2 Autoloader and register
 
@@ -154,8 +140,8 @@ PHP:
 	require_once(__DIR__.'/OAuth2/Autoloader.php');
 	OAuth2\Autoloader::register();
 
-### 3.2.2 Load config for database and ganerate dsn variable
-This part just example. You can have different implementation
+### 3.2.2 Load config for database and generate dsn variable
+This part is just an example. You may have different implementation.
 PHP:
 
 	require_once(__DIR__.'/../config.php');
@@ -163,9 +149,9 @@ PHP:
 	$username = $config['db']['username'];
 	$password = $config['db']['userpass'];
 
-### 2.2.3 Create Storage and Server
+### 3.2.3 Create Storage and Server
 
-Please use $issuer value from "1.3.1 Issuer"
+Please use $issuer value from "1.4 OIDC Issuer"
 
 PHP:
 
@@ -177,7 +163,7 @@ PHP:
 		'issuer' => $issuer,
 	));
 
-### 2.2.4 Create scope and other important configures
+### 3.2.4 Create scope and other important configures
 
 PHP:
 
@@ -359,7 +345,7 @@ PHP:
 		echo(json_encode($response));
 	}
 
-Please  `sub` must be equals to `$extendIdToken['svc_access']['account'];` "3.5 Access point "/openid/authorize.php""
+Please ensure `sub` equals to `$extendIdToken['svc_access']['account'];` from "3.5 Access point "/openid/authorize.php""
 
 ## 4 Login
 ### 4.1 Web login
