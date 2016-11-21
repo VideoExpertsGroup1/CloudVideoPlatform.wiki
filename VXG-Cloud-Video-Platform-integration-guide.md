@@ -111,7 +111,7 @@ You can look here full sql file: https://github.com/VideoExpertsGroup/oauth2-ser
 
 SQL:
 
-   INSERT INTO oauth_clients(client_id, client_secret, redirect_uri) VALUES('client_id', 'client_secret', 'http://web.skyvr.videoexpertsgroup.com/svcauth/bycode');
+     INSERT INTO oauth_clients(client_id, client_secret, redirect_uri) VALUES('client_id', 'client_secret', 'http://web.skyvr.videoexpertsgroup.com/svcauth/bycode');
 
 
 Please replace:
