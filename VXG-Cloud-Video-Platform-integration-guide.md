@@ -75,7 +75,7 @@ This keypair will be used in user authorization protocol (OIDC).
 
 ### 1.7 List of parameters for integration with Cloud Video Platform
 
-We need from you: 
+You need to send us the following set of parameters describing your AccP: 
 * client_id
 * client_secret
 * issuer
