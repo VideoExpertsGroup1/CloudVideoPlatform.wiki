@@ -1,18 +1,17 @@
-# VXG Cloud Video Platform integration guide
+# VXG Cloud Video Platform Integration Guide
 
-This is guide has short description for integration your AccountProvider (Accp) with CloudVideoPlatform (ServiceProvider, svcp).
+This guide contains short description for integration of your web-site (AccountProvider, AccP) with VXG Cloud Video Platform (ServiceProvider, SvcP).
 
-## Use PHP
+Currently it covers only PHP-based AccPs.
 
-First you need has server with:
-* Apache2/nginx 
-* Database MySQL
+## PHP Environment
+
+First of all you need to ensure that following software is installed on your server:
+* MySQL
 * PHP
-* Modules for Apache2-PHP/nginx-PHP
 * Modules for PHP-MySQL
 * Modules for PHP-PDO
-
-Usually you already has web-site and just need integrate with svcp.
+* Apache2 with mod_php OR nginx and php5-fpm
 
 ## 1 Generate credentials
 ### 1.1 Generated private key and certificate
