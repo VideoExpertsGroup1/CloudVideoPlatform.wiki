@@ -252,32 +252,35 @@ PHP:
 		$conn = new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['dbname'].';charset=utf8',
 				$config['db']['username'],
 				$config['db']['userpass']);
-		$query = 'SELECT * FROM users_tokens WHERE token = ? and status = "active"';
-		$stmt = $conn->prepare($query);
-		$stmt->execute(array($token));
-		if ($row = $stmt->fetch()) {
-			$user_id = $row['userid'];
-			$data = json_decode($row['data'], true);
-			if(isset($data['acls'])){
-				$acls = $data['acls'];
-				$extendIdToken = array(
-					'svc_access' => array(
-						'account' => $user_id,
-						'admin' => true,
-						'acl' => $acls
-					)
-				);
-				$server->handleAuthorizeRequest($request, $response, $is_authorized, $user_id, $extendIdToken);
-				header('Location: '.$response->getHttpHeader('Location'));	
-			}else{
-				showpageAuthorize();
-				return;
-			}
-		}else{
-			showpageAuthorize();
-			return;
-		}
+// Test Data
+                    $user_id = 'test'; // TODO: must be unique and got from database
+
+                    // Example of empty struct, in future must be fill from database
+                    $acls = array();
+                    $acls[] = array(
+                        'S' => 'Camera.UUID',
+                        'F' => array(),
+                        'O' => 'Camera',
+                        'P' => array()
+                    );
+                    $acls[] = array(
+                        'S' => 'Camera.UUID',
+                        'F' => array(),
+                        'O' => 'Clip',
+                        'P' => array()
+                    );
+
+		$extendIdToken = array(
+			'svc_access' => array(
+				'account' => $user_id,
+				'admin' => true,
+				'acl' => $acls
+			)
+		);
+		$server->handleAuthorizeRequest($request, $response, $is_authorized, $user_id, $extendIdToken);
+		header('Location: '.$response->getHttpHeader('Location'));
 	}else{
+                echo "Not authorized";
 		showpageAuthorize(); // if user do not authorized
 		return;
 	}
