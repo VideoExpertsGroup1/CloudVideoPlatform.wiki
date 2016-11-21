@@ -388,7 +388,7 @@ JSON:
 
 ## 5 Secure Admin channel
 
-`http://web.skyvr.videoexpertsgroup.com:9000/`
+`https://web.skyvr.videoexpertsgroup.com:9000/`
 
 TODO
 
