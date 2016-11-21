@@ -1,0 +1,1 @@
+# VXG Cloud Video Platform integration guide
