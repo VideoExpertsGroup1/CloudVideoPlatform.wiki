@@ -117,8 +117,8 @@ SQL:
 Please replace:
 
  * client_id (see chapter 1.2)
- * /var/www/pubkey.pem to your full path public key (see chapter 1.5)
- * /var/www/privkey.pem to your full path private key (see chapter 1.5)
+ * /var/www/pubkey.pem full path to your OIDC public key (see chapter 1.5)
+ * /var/www/privkey.pem full path to your OIDC private key (see chapter 1.5)
 
 
 ## 3 OIDC Provider Library Usage
