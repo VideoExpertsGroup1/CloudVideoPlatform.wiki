@@ -33,6 +33,8 @@ Where
 * private.pem is your private key (keep it)
 * server.crt – your certificate (need send to us for registration)
 
+This's keys will be used in communication between servers (accp <--> svcp) by admin channel
+
 ### 1.2 Generate client_id and secret
 
 * client_id  (10 numbers)
@@ -46,7 +48,7 @@ For example:
 ### 1.3 Where get issuer and vendor
 ### 1.3.1 Issuer
 
-Your’s web-site url + /openid 
+Your's web-site url + /openid 
 For example:
 
 	issuer = "http://cnvrclient2.videoexpertsgroup.com/openid"
@@ -60,7 +62,7 @@ Your Company Name by format in uppercase without spaces (max 10 characters)
 	VXG
 	VXG_DEV
 
-### 1.3 Generate private and public key
+### 1.4 Generate private and public key
 
 Private key:
 
@@ -72,9 +74,9 @@ Public key:
 	$ cd /var/www/
 	$ openssl rsa -in privkey.pem -pubout -out pubkey.pem
 
-You need this for admin channel to svcp from your accp
+It will be used in authorization protocol (OAuth2).
 
-### 1.4 List of parameters for integration with Cloud Video Platform
+### 1.5 List of parameters for integration with Cloud Video Platform
 
 We need from you: 
 * client_id
@@ -196,8 +198,8 @@ SQL:
 Please replace:
 
  * client_id (see "1.2 Generate client_id and secret")
- * /var/www/pubkey.pem to your full path public key (see "1.3 Generate private and public key")
- * /var/www/privkey.pem to your full path private key (see "1.3 Generate private and public key")
+ * /var/www/pubkey.pem to your full path public key (see "1.4 Generate private and public key")
+ * /var/www/privkey.pem to your full path private key (see "1.4 Generate private and public key")
 
 
 ## 3 Openid + OAuth2
