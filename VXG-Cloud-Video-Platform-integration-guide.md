@@ -181,7 +181,7 @@ PHP:
 PHP:
 
 	// TODO HERE Please create $server
-	// from “2.2 How configure instance of oauth2 library”
+	// from "3.2 Configuration"
 
 	// Handle a request for an OAuth2.0 Access Token
 	// and send the response to the client
@@ -229,7 +229,7 @@ PHP:
 PHP:
 
 	// TODO HERE Please create $server
-	// from “2.2 How configure instance of oauth2 library”
+	// from "3.2 Configuration"
 	include_once('../config.php');
 
 	$request = OAuth2\Request::createFromGlobals();
@@ -252,10 +252,10 @@ PHP:
 		$conn = new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['dbname'].';charset=utf8',
 				$config['db']['username'],
 				$config['db']['userpass']);
-// Test Data
-                    $user_id = 'test'; // TODO: must be unique and got from database
 
-                    // Example of empty struct, in future must be fill from database
+                    $user_id = 'test'; // // TODO: userid must be unique and must be got from database
+
+                    // Example of empty struct, in future it must be fill from database
                     $acls = array();
                     $acls[] = array(
                         'S' => 'Camera.UUID',
@@ -290,7 +290,7 @@ PHP:
 PHP:
 
 	// TODO HERE Please create $server
-	// from “2.2 How configure instance of oauth2 library”
+	// from "3.2 Configuration"
 	include_once('../config.php');
 
 	$request = OAuth2\Request::createFromGlobals();
@@ -310,43 +310,37 @@ PHP:
 	$conn = new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['dbname'].';charset=utf8',
 		$config['db']['username'],
 		$config['db']['userpass']);
-				
-	$query = 'SELECT * FROM users WHERE id = ?'; // from your table
-	$stmt = $conn->prepare($query);
-	$stmt->execute(array($user_id));
 
-	if ($row = $stmt->fetch()) {
-		$response = array(
-			'name' => $row['username'],
-			'given_name' => '', //$user['FirstName'],
-			'family_name' => '', // $user['LastName'],
-			'sub' => $row['id'],
-			'nickname' => '',
-			'preferred_username' => '', // $user['FirstName'].' '.$user['LastName'],
-			'profile' => '',
-			'picture' => '',
-			'website' => '',
-			'gender' => '',
-			'birthdate' => '',
-			'zoneinfo' => '',
-			'locale' => 'en',
-			'updated_at' => $row['dt_create'],
-			'email' => 'some@mail.mail', // $user['email_id'],
-			'email_verified' => true, // true,
-			'phone_number' => '', //$row['mobile_no'],
-			'phone_number_verified' => '',
-			'address' => array(
-					'formatted' => '', //$row['address'],
-					'street_address' => '', //$row['address2'],
-					'locality' => '', //$row['city'],
-					'region' => '', //$row['state'],
-					'postal_code' => '', // $row['zipcode'],
-					'country' => 'Earth',
-			)
-		);
-		header('Content-Type: application/json');
-		echo(json_encode($response));
-	}
+	$response = array(
+		'name' => 'test',
+		'given_name' => '',
+		'family_name' => '',
+		'sub' => $user_id,
+		'nickname' => '',
+		'preferred_username' => '',
+		'profile' => '',
+		'picture' => '',
+		'website' => '',
+		'gender' => '',
+		'birthdate' => '',
+		'zoneinfo' => '',
+		'locale' => 'en',
+		'updated_at' => '',
+		'email' => 'some@mail.mail',
+		'email_verified' => true,
+		'phone_number' => '',
+		'phone_number_verified' => '',
+		'address' => array(
+			'formatted' => '',
+			'street_address' => '',
+			'locality' => '',
+			'region' => '',
+			'postal_code' => '',
+			'country' => 'Earth',
+		)
+	);
+	header('Content-Type: application/json');
+	echo(json_encode($response));
 
 Please ensure `sub` equals to `$extendIdToken['svc_access']['account'];` from "3.5 Access point "/openid/authorize.php""
 
