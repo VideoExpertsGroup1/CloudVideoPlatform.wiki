@@ -4,7 +4,7 @@ This guide contains short description for integration of your web-site (AccountP
 
 Currently it covers only PHP-based AccPs.
 
-## PHP Environment
+## PHP Server Environment
 
 First of all you need to ensure that following software is installed on your server:
 * MySQL
