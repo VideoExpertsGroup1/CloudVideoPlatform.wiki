@@ -199,3 +199,233 @@ Please replace:
  * /var/www/pubkey.pem to your full path public key (see "1.3 Generate private and public key")
  * /var/www/privkey.pem to your full path private key (see "1.3 Generate private and public key")
 
+
+## 3 Openid + OAuth2
+### 3.1 Download library openid
+
+If not installed git:
+
+   $ sudo apt-get install git-core
+
+You can got sources from https://github.com/VideoExpertsGroup/oauth2-server-php
+This is library has some modifications (extend by specification)
+
+   $ git clone https://github.com/VideoExpertsGroup/oauth2-server-php.git /var/www/html/oauth2-server-php
+
+### 3.2 How configure instance of oauth2 library
+
+For correct work you need correct create and configure oauth2 instance.
+
+### 3.2.1 Include OAuth2 Autoloader and register
+
+PHP:
+
+	require_once(__DIR__.'/OAuth2/Autoloader.php');
+	OAuth2\Autoloader::register();
+
+### 3.2.2 Load config for database and ganerate dsn variable
+This part just example. You can have different implementation
+PHP:
+
+	require_once(__DIR__.'/../config.php');
+	$dsn = 'mysql:dbname='.$config['db']['dbname'].';host='.$config['db']['host'];
+	$username = $config['db']['username'];
+	$password = $config['db']['userpass'];
+
+### 2.2.3 Create Storage and Server
+
+Please use $issuer value from "1.3.1 Issuer"
+
+PHP:
+
+	$storage = new OAuth2\Storage\Pdo(array('dsn' => $dsn, 'username' => $username, 'password' => $password));
+	$issuer = 'http://your_accp/openid';
+	$server = new OAuth2\Server($storage, array(
+		'use_openid_connect' => true,
+		'allow_implicit' => true,
+		'issuer' => $issuer,
+	));
+
+### 2.2.4 Create scope and other important configures
+
+PHP:
+
+	$scope = new OAuth2\Scope(array(
+	  'supported_scopes' => array('profile', 'openid', 'preferred_username', 'email')
+	));
+
+	$server->setScopeUtil($scope);
+
+	$server->addGrantType(new OAuth2\GrantType\ClientCredentials($storage));
+	$server->addGrantType(new OAuth2\OpenID\GrantType\AuthorizationCode($storage));
+
+### 3.3 Access point “/openid/token.php”
+
+PHP:
+
+	// TODO HERE Please create $server
+	// from “2.2 How configure instance of oauth2 library”
+
+	// Handle a request for an OAuth2.0 Access Token
+	// and send the response to the client
+	$response = $server->handleTokenRequest(OAuth2\Request::createFromGlobals());
+	$header = sprintf('HTTP/%s %s %s', $response->version, $response->getStatusCode(), $response->getStatusText());
+	header($header);
+	header('Content-Type: application/json');
+	echo($response->getResponseBody('json'));
+
+### 3.4 Access point “/openid/jwks.php”
+
+PHP:
+
+	include_once('../config.php');
+
+	$response = array(
+		"keys" => array(),
+	);
+
+	$conn = new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['dbname'].';charset=utf8',
+		$config['db']['username'],
+		$config['db']['userpass']);
+
+	$query = 'SELECT * FROM oauth_public_keys LIMIT 0,1';
+	$stmt = $conn->prepare($query);
+	$stmt->execute();
+
+	if ($row = $stmt->fetch()) {
+		$pub_key = openssl_pkey_get_public($row['public_key']);
+		$keyData = openssl_pkey_get_details($pub_key);
+		$response['keys'][] = array(
+			"kty" => "RSA",
+			"n" => base64_encode($keyData["rsa"]["n"]),
+			"e" => base64_encode($keyData["rsa"]["e"]),
+			"kid" => "1"
+		);
+	}
+
+	header('Content-Type: application/json');
+	error_log(json_encode($response));
+	echo(json_encode($response));
+
+### 3.5 Access point “/openid/authorize.php”
+
+PHP:
+
+	// TODO HERE Please create $server
+	// from “2.2 How configure instance of oauth2 library”
+	include_once('../config.php');
+
+	$request = OAuth2\Request::createFromGlobals();
+	$response = new OAuth2\Response();
+
+	// validate the authorize request
+	if (!$server->validateAuthorizeRequest($request, $response)) {
+		error_log('authorize Not valid request');
+		header(sprintf('HTTP/%s %s %s', $response->version, $response->getStatusCode(), $response->getStatusText()));
+		header('Content-Type: application/json');
+		echo($response->getResponseBody('json'));
+		return;
+	}
+
+	$is_authorized = isset($_COOKIE['sessionid']);
+	$user_id = -1;
+
+	if($is_authorized){
+		$token = $_COOKIE['sessionid'];
+		$conn = new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['dbname'].';charset=utf8',
+				$config['db']['username'],
+				$config['db']['userpass']);
+		$query = 'SELECT * FROM users_tokens WHERE token = ? and status = "active"';
+		$stmt = $conn->prepare($query);
+		$stmt->execute(array($token));
+		if ($row = $stmt->fetch()) {
+			$user_id = $row['userid'];
+			$data = json_decode($row['data'], true);
+			if(isset($data['acls'])){
+				$acls = $data['acls'];
+				$extendIdToken = array(
+					'svc_access' => array(
+						'account' => $user_id,
+						'admin' => true,
+						'acl' => $acls
+					)
+				);
+				$server->handleAuthorizeRequest($request, $response, $is_authorized, $user_id, $extendIdToken);
+				header('Location: '.$response->getHttpHeader('Location'));	
+			}else{
+				showpageAuthorize();
+				return;
+			}
+		}else{
+			showpageAuthorize();
+			return;
+		}
+	}else{
+		showpageAuthorize(); // if user do not authorized
+		return;
+	}
+
+### 3.6 Access point “/openid/userinfo.php”
+
+PHP:
+
+	// TODO HERE Please create $server
+	// from “2.2 How configure instance of oauth2 library”
+	include_once('../config.php');
+
+	$request = OAuth2\Request::createFromGlobals();
+	$response = new OAuth2\Response();
+
+	$token = $server->getAccessTokenData(OAuth2\Request::createFromGlobals());
+	if($token == null){
+		error_log('userinfo token is null');
+		header(sprintf('HTTP/%s %s %s', 1, 404, 'NOT FOUND'));
+		header('Content-Type: application/json');
+		echo(json_encode(array('error' => 'Not found token')));
+		return;
+	}
+
+	$user_id = $token['user_id'];
+
+	$conn = new PDO('mysql:host='.$config['db']['host'].';dbname='.$config['db']['dbname'].';charset=utf8',
+		$config['db']['username'],
+		$config['db']['userpass']);
+				
+	$query = 'SELECT * FROM users WHERE id = ?'; // from your table
+	$stmt = $conn->prepare($query);
+	$stmt->execute(array($user_id));
+
+	if ($row = $stmt->fetch()) {
+		$response = array(
+			'name' => $row['username'],
+			'given_name' => '', //$user['FirstName'],
+			'family_name' => '', // $user['LastName'],
+			'sub' => $row['id'],
+			'nickname' => '',
+			'preferred_username' => '', // $user['FirstName'].' '.$user['LastName'],
+			'profile' => '',
+			'picture' => '',
+			'website' => '',
+			'gender' => '',
+			'birthdate' => '',
+			'zoneinfo' => '',
+			'locale' => 'en',
+			'updated_at' => $row['dt_create'],
+			'email' => 'some@mail.mail', // $user['email_id'],
+			'email_verified' => true, // true,
+			'phone_number' => '', //$row['mobile_no'],
+			'phone_number_verified' => '',
+			'address' => array(
+					'formatted' => '', //$row['address'],
+					'street_address' => '', //$row['address2'],
+					'locality' => '', //$row['city'],
+					'region' => '', //$row['state'],
+					'postal_code' => '', // $row['zipcode'],
+					'country' => 'Earth',
+			)
+		);
+		header('Content-Type: application/json');
+		echo(json_encode($response));
+	}
+
+Please  `sub` must be equals to `$extendIdToken['svc_access']['account'];` "3.5 Access point "/openid/authorize.php""
