@@ -43,14 +43,14 @@ For example:
 	client_id = 8338669778
 	client_secret = KZX6ndQsqGJk5W9ZW20h32sqmxOnLl5A79ikLviF
 
-### 1.4 OIDC issuer
+### 1.3 OIDC issuer
 
 Your's web-site url with proto + /openid 
 For example:
 
 	issuer = "http://cnvrclient2.videoexpertsgroup.com/openid"
 
-### 1.5 Vendor
+### 1.4 Vendor
 
 Your Company Name by format in uppercase without spaces (max 10 characters)
 
@@ -59,7 +59,7 @@ Your Company Name by format in uppercase without spaces (max 10 characters)
 	VXG
 	VXG_DEV
 
-### 1.6 OIDC key pair
+### 1.5 OIDC key pair
 
 Private key:
 
@@ -73,7 +73,7 @@ Public key:
 
 This keypair will be used in user authorization protocol (OIDC).
 
-### 1.7 List of parameters for integration with Cloud Video Platform
+### 1.6 List of parameters for integration with Cloud Video Platform
 
 You need to send us the following set of parameters describing your AccP: 
 * client_id
@@ -117,8 +117,8 @@ SQL:
 Please replace:
 
  * client_id (see chapter 1.2)
- * /var/www/pubkey.pem to your full path public key (see chapter 1.6)
- * /var/www/privkey.pem to your full path private key (see chapter 1.6)
+ * /var/www/pubkey.pem to your full path public key (see chapter 1.5)
+ * /var/www/privkey.pem to your full path private key (see chapter 1.5)
 
 
 ## 3 OIDC Provider Library Usage
@@ -151,7 +151,7 @@ PHP:
 
 ### 3.2.3 Create Storage and Server
 
-Please use $issuer value from "1.4 OIDC Issuer"
+Please use $issuer value from "1.3 OIDC Issuer"
 
 PHP:
 
