@@ -429,3 +429,43 @@ PHP:
 	}
 
 Please  `sub` must be equals to `$extendIdToken['svc_access']['account'];` "3.5 Access point "/openid/authorize.php""
+
+## 4 Login
+### 4.1 Web login
+
+User must login to accp and accept cookies from server.
+
+After you can login to svcp use link:
+
+`http://web.skyvr.videoexpertsgroup.com/svcauth/init?iss=http://your_accp/openid&vendor=YOUR_VENDOR&uatype=web`
+
+Please replace:
+* ‘your_accp’ to your host
+* ‘YOUR_VENDOR’ to your really vendor
+
+Or if you have web-app for work with svcp-api, please use parameter redirect 
+
+`http://web.skyvr.videoexpertsgroup.com/svcauth/init?iss=http://your_accp/openid&vendor=YOUR_VENDOR&uatype=web&redirect=http://your_accp/vmmanager/`
+
+Please replace:
+* ‘your_accp’ to your host
+* ‘YOUR_VENDOR’ to your really vendor
+* 'http://your_accp/vmmanager/’  - redirect link after success authorization on svcp
+
+### 4.2 App login
+
+User must login to accp and accept cookies from server.
+After you can login to svcp use link:
+
+http://web.skyvr.videoexpertsgroup.com/svcauth/init?iss=http://your_accp/openid&vendor=YOUR_VENDOR&uatype=app
+
+Result is json with svcp token, for example format:
+
+JSON:
+
+	{
+		"token":"api.673so218sp1or71pz9z3j7e2f3afa7ma.1479715844.rzdY2GnVvtuh7fFEaPgrXr9Z3QA",
+		"expire":"2016-11-21T08:10:44",
+		"type":"api"
+	}
+
