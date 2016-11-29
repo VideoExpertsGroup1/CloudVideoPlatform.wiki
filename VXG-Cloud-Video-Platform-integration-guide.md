@@ -387,7 +387,134 @@ JSON:
 
 `https://web.skyvr.videoexpertsgroup.com:9000/`
 
-TODO
+Example code for requests:
+
+	class CloudAdminChannel{
+
+		protected $cloud_admin_sslcert_path = "/usr/share/accp/admin.crt";
+		protected $cloud_admin_sslkey_path = "/usr/share/accp/admin";
+		protected $cloud_admin_url = "https://web.skyvr.videoexpertsgroup.com:9000/";
+		
+		protected function isJson($string) {
+			json_decode($string);
+			return (json_last_error() == JSON_ERROR_NONE);
+		}
+		
+		protected function makeRequest_GET($url_path){
+			// ini_set('display_errors',1);
+			// error_reporting(E_ALL);
+			$url = $this->cloud_admin_url.$url_path;
+			$curl = curl_init();
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => '1',
+				CURLOPT_SSL_VERIFYPEER => false,
+				CURLOPT_SSL_VERIFYHOST => false,
+				CURLOPT_SSLCERT => $this->cloud_admin_sslcert_path,
+				CURLOPT_SSLKEY => $this->cloud_admin_sslkey_path,
+			));
+			$response = curl_exec($curl);
+			$info = curl_getinfo($curl);
+			if($response == '' || !$this->isJson($response)){
+				$curl_error = curl_error($curl);
+				$error = '[makeRequest_GET] Error: "'.$curl_error.'" - Code: '.curl_errno($curl).' Http Code: '.$info['http_code'];
+				error_log($url);
+				error_log($error);
+				return '('.$info['http_code'].') '.$curl_error.' Response: '.$response;
+			}
+			curl_close($curl);
+			$result = json_decode($response, true);
+			return $result['objects'];
+		}
+
+		protected function makeRequest_DELETE($url_path, &$error){
+			// ini_set('display_errors',1);
+			// error_reporting(E_ALL);
+			$url = $this->cloud_admin_url.$url_path;
+			$curl = curl_init();
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_CUSTOMREQUEST => 'DELETE',
+				CURLOPT_RETURNTRANSFER => '1',
+				CURLOPT_SSL_VERIFYPEER => false,
+				CURLOPT_SSL_VERIFYHOST => false,
+				CURLOPT_SSLCERT => $this->cloud_admin_sslcert_path,
+				CURLOPT_SSLKEY => $this->cloud_admin_sslkey_path,
+			));
+			$response = curl_exec($curl);
+			$info = curl_getinfo($curl);
+			$http_code = $info['http_code'];
+			if($http_code != 204){
+				$error = $http_code;
+				if($http_code == 404){
+					$error .= ": Not found";
+				}
+				curl_close($curl);
+				return false;
+			}
+			curl_close($curl);
+			return true;
+		}
+		
+		protected function makeRequest_POST($url_path, $data){
+			// ini_set('display_errors',1);
+			// error_reporting(E_ALL);
+			$curl = curl_init();
+			$url = $this->data['cloud_admin_url'].$url_path;
+			$data_string = json_encode($data);
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_POST => true,
+				CURLOPT_POSTFIELDS => $data_string,
+				CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'Content-Length: ' . strlen($data_string)),
+				// CURLOPT_VERBOSE => true,
+				CURLOPT_RETURNTRANSFER => '1',
+				CURLOPT_SSL_VERIFYPEER => false,
+				CURLOPT_SSL_VERIFYHOST => false,
+				CURLOPT_SSLCERT => $this->cloud_admin_sslcert_path,
+				CURLOPT_SSLKEY => $this->cloud_admin_sslkey_path,
+			));
+			$response = curl_exec($curl);
+			if($response == ''){
+				error_log('[makeRequest_POST] Error: "' . curl_error($curl) . '" - Code: ' . curl_errno($curl));
+				return null;
+			}
+			curl_close($curl);
+			return json_decode($response, true);
+		}
+		
+		protected function makeRequest_PUT($url_path, $data){
+			// ini_set('display_errors',1);
+			// error_reporting(E_ALL);
+			$curl = curl_init();
+			$url = $this->data['cloud_admin_url'].$url_path;
+			$data_string = json_encode($data);
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_CUSTOMREQUEST => 'PUT',
+				CURLOPT_POST => true,
+				CURLOPT_POSTFIELDS => $data_string,
+				CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'Content-Length: ' . strlen($data_string)),
+				CURLOPT_RETURNTRANSFER => '1',
+				CURLOPT_SSL_VERIFYPEER => false,
+				CURLOPT_SSL_VERIFYHOST => false,
+				CURLOPT_SSLCERT => $this->cloud_admin_sslcert_path,
+				CURLOPT_SSLKEY => $this->cloud_admin_sslkey_path,
+			));
+			
+			$response = curl_exec($curl);
+			$info = curl_getinfo($curl);
+			$http_code = $info['http_code'];
+			if($response == ''){
+				error_log('[makeRequest_PUT] Error: "' . curl_error($curl) . '" - Code: ' . curl_errno($curl).' Response: '.$response);
+				return null;
+			}
+			curl_close($curl);
+			return json_decode($response, true);
+		}
+		
+	}
 
 ## 6 Possible problems and solutions
 ### 6.1 Deny header ‘Authorization’
